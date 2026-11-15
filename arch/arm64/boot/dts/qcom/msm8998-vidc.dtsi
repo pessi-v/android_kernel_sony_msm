@@ -72,7 +72,10 @@
 			<465000000 8490000>; /* imem @ turbo freq 406 Mhz */
 
 		/* Regulators */
-		smmu-vdd-supply = <&gdsc_bimc_smmu>;
+		/* lilac: no smmu-vdd-supply. gdsc_bimc_smmu is status="disabled" here as it
+		 * is on 4.4, and naming an unregistered provider makes this kernel return
+		 * -EPROBE_DEFER where 4.4 fell back to a dummy. Omitting it gives -ENODEV
+		 * -> dummy, i.e. exactly the rail Venus has always had on 4.4. */
 		venus-supply = <&gdsc_venus>;
 		venus-core0-supply = <&gdsc_venus_core0>;
 		venus-core1-supply = <&gdsc_venus_core1>;
