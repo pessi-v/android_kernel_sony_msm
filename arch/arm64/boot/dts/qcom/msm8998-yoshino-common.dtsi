@@ -28,15 +28,20 @@
 	};
 
 	reserved-memory {
+		/* lilac: LineageOS-compatible ramoops geometry, so a failed boot's console
+		 * log can be read back from LineageOS at /sys/fs/pstore/ afterward.
+		 * This kernel's own sizes were record 0x10000 / console 0x60000 /
+		 * ftrace 0x10000 / pmsg 0x20000 / ecc 16.
+		 */
 		ramoops@ffc00000 {
 			compatible = "removed-dma-pool", "ramoops";
 			no-map;
 			reg = <0 0xffc00000 0 0x00100000>;
-			record-size = <0x10000>;
-			console-size = <0x60000>;
-			ftrace-size = <0x10000>;
-			pmsg-size = <0x20000>;
-			ecc-size = <16>;
+			record-size = <0x1000>;
+			console-size = <0x40000>;
+			ftrace-size = <0x0>;
+			pmsg-size = <0x0>;
+			ecc-size = <0x0>;
 		};
 	};
 
