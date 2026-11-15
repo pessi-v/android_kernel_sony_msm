@@ -2676,7 +2676,7 @@ static struct clk_branch gcc_usb_phy_cfg_ahb2phy_clk = {
 
 static struct clk_branch gcc_mss_cfg_ahb_clk = {
 	.halt_reg = 0x8A000,
-	.halt_check = BRANCH_HALT,
+	.halt_check = BRANCH_HALT_SKIP, /* lilac: skip halt poll -- modem off during PIL MBA load */
 	.hwcg_reg = 0x8a000,
 	.hwcg_bit = 1,
 	.clkr = {
@@ -2691,6 +2691,7 @@ static struct clk_branch gcc_mss_cfg_ahb_clk = {
 
 static struct clk_branch gcc_mss_q6_bimc_axi_clk = {
 	.halt_reg = 0x8A040,
+	.halt_check = BRANCH_HALT_SKIP, /* lilac: skip halt poll -- modem off at GCC probe, was aborting the whole controller */
 	.clkr = {
 		.enable_reg = 0x8A040,
 		.enable_mask = BIT(0),
