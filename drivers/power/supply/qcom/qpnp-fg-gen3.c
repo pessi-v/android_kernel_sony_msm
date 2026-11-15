@@ -3925,6 +3925,17 @@ static int fg_psy_get_property(struct power_supply *psy,
 	switch (psp) {
 	case POWER_SUPPLY_PROP_CAPACITY:
 		rc = fg_get_prop_capacity(fg, &pval->intval);
+		/* lilac: spurious capacity 0 / failed read (flaky FG SRAM access) must not look like
+		 * an empty battery to mce/DSME; keep the last known value while the voltage is healthy. */
+		if (fg->last_soc > 0 && (rc < 0 || pval->intval == 0)) {
+			int vbatt_uv;
+
+			if (rc < 0 || (!fg_get_battery_voltage(fg, &vbatt_uv) &&
+				vbatt_uv > (chip->dt.cutoff_volt_mv + 250) * 1000)) {
+				pval->intval = fg->last_soc;
+				rc = 0;
+			}
+		}
 		break;
 	case POWER_SUPPLY_PROP_CAPACITY_RAW:
 		rc = fg_get_msoc_raw(fg, &pval->intval);
