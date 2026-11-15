@@ -764,6 +764,20 @@ static int drm_atomic_plane_set_property(struct drm_plane *plane,
 	} else if (property == config->prop_src_h) {
 		state->src_h = val;
 	} else if (property == plane->rotation_property) {
+		/*
+		 * lilac: msm8998's Android 9 SDM sends rotation=0 to
+		 * mean "no rotation". The ABI spells that DRM_MODE_ROTATE_0
+		 * (== 1) and wants exactly one rotate bit, so is_power_of_2(0)
+		 * refuses it and the whole atomic commit fails EINVAL -- which
+		 * is why the display was never programmed at all.
+		 *
+		 * 4.4, which these blobs were built against, had no check here
+		 * and simply stored the value, so the distinction was never
+		 * forced on them. Read "no bits" as ROTATE_0, which is what the
+		 * caller means; ambiguous multi-bit values are still refused.
+		 */
+		if (!(val & DRM_MODE_ROTATE_MASK))
+			val |= DRM_MODE_ROTATE_0;
 		if (!is_power_of_2(val & DRM_MODE_ROTATE_MASK))
 			return -EINVAL;
 		state->rotation = val;
