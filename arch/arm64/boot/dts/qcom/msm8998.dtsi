@@ -638,7 +638,7 @@
 		interrupt-controller;
 		#interrupt-cells = <4>;
 		cell-index = <0>;
-		qcom,enable-ahb-bus-workaround;
+		/* lilac: AHB workaround removed -- reads cnfg+0x6000 outside the 0x3000 cnfg mapping and panics at qpnp_pon probe */
 	};
 
 	qcom,sps {
