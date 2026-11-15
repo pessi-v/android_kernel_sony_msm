@@ -301,6 +301,16 @@ int ion_heap_pages_zero(struct page *page, size_t size, pgprot_t pgprot);
 
 int ion_alloc_fd(size_t len, unsigned int heap_id_mask, unsigned int flags);
 
+/*
+ * Defined in ion.c and used by ion_alloc_fd(), but never declared in a header.
+ * The legacy ABI needs the dma_buf itself rather than an fd, and this is the
+ * same entry point the modern allocation takes -- unlike ion_alloc(), which
+ * rejects every heap type but SYSTEM/HYP_CMA/SYSTEM_SECURE.
+ */
+struct dma_buf;
+struct dma_buf *ion_alloc_dmabuf(size_t len, unsigned int heap_id_mask,
+				 unsigned int flags);
+
 /**
  * ion_heap_init_shrinker
  * @heap:		the heap

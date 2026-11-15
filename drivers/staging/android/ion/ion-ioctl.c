@@ -19,6 +19,7 @@
 #include <linux/uaccess.h>
 
 #include "ion.h"
+#include "ion_legacy.h"
 #include "ion_system_secure_heap.h"
 
 union ion_ioctl_arg {
@@ -58,6 +59,17 @@ long ion_ioctl(struct file *filp, unsigned int cmd, unsigned long arg)
 	int ret = 0;
 	unsigned int dir;
 	union ion_ioctl_arg data;
+
+	/*
+	 * The pre-4.12 ABI, which the msm8998 vendor blobs still speak. This
+	 * MUST be tested before the size guard below: the legacy ALLOC carries a
+	 * 32-byte struct against this union's 24, so the guard is exactly what
+	 * turns it into -EINVAL today. The smaller legacy commands would instead
+	 * fall out of the switch as -ENOTTY. Either way they never reach their
+	 * implementation without this.
+	 */
+	if (ion_legacy_is_legacy_cmd(cmd))
+		return ion_legacy_ioctl(filp, cmd, arg);
 
 	dir = ion_ioctl_dir(cmd);
 

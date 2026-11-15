@@ -45,6 +45,7 @@
 #include <soc/qcom/secure_buffer.h>
 
 #include "ion.h"
+#include "ion_legacy.h"
 #include "ion_secure_util.h"
 
 static struct ion_device *internal_dev;
@@ -1199,6 +1200,13 @@ out:
 
 static const struct file_operations ion_fops = {
 	.owner          = THIS_MODULE,
+	/*
+	 * The legacy ABI scopes its handles to the open file, so every open of
+	 * /dev/ion needs a table. 4.14 had neither hook and left private_data
+	 * unused, so nothing here displaces existing behaviour.
+	 */
+	.open           = ion_legacy_open,
+	.release        = ion_legacy_release,
 	.unlocked_ioctl = ion_ioctl,
 #ifdef CONFIG_COMPAT
 	.compat_ioctl	= ion_ioctl,
