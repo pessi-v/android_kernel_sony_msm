@@ -639,6 +639,15 @@ int cfg80211_mlme_mgmt_tx(struct cfg80211_registered_device *rdev,
 		case NL80211_IFTYPE_AP:
 		case NL80211_IFTYPE_P2P_GO:
 		case NL80211_IFTYPE_AP_VLAN:
+			/* lilac awdl bssid: AWDL action frames (category 127, OUI 00:17:f2, type 8)
+			 * carry the fixed BSSID 00:25:00:ff:94:73; let them through. */
+			if (mgmt->u.action.category == WLAN_CATEGORY_VENDOR_SPECIFIC &&
+			    params->len >= 24 + 5 &&
+			    params->buf[25] == 0x00 && params->buf[26] == 0x17 &&
+			    params->buf[27] == 0xf2 && params->buf[28] == 0x08) {
+				pr_debug("lilac awdl bssid: AWDL frame, bssid %pM allowed\n", mgmt->bssid);
+				break;
+			}
 			if (!ether_addr_equal(mgmt->bssid, wdev_address(wdev)))
 				err = -EINVAL;
 			break;
